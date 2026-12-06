@@ -1,0 +1,7 @@
+Turning the assistant on (free, no card):
+1. Go to https://aistudio.google.com/apikey and create an API key.
+2. Before starting the backend, set it in the same terminal:
+   Windows PowerShell:  $env:GEMINI_API_KEY="your-key"
+   (optional) $env:GEMINI_MODEL="gemini-flash-latest"   # change if Google renames models
+3. Start the backend as usual. The chat box appears after you clean a file.
+Never put the key in the front end or commit it to GitHub.

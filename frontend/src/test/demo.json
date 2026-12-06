@@ -1,0 +1,262 @@
+{
+ "measure": "Revenue",
+ "kpis": [
+  {
+   "id": "total",
+   "label": "Total revenue",
+   "value": 89042.0,
+   "format": "money"
+  },
+  {
+   "id": "transactions",
+   "label": "Transactions",
+   "value": 9974,
+   "format": "number"
+  },
+  {
+   "id": "average",
+   "label": "Average per transaction",
+   "value": 8.93,
+   "format": "money"
+  },
+  {
+   "id": "units",
+   "label": "Units sold",
+   "value": 30170,
+   "format": "number"
+  },
+  {
+   "id": "period",
+   "label": "Period",
+   "value": "2023-01-01 to 2023-12-31",
+   "format": "text"
+  }
+ ],
+ "charts": [
+  {
+   "id": "trend",
+   "title": "Revenue per month",
+   "type": "line",
+   "data": [
+    {
+     "label": "2023-01",
+     "value": 7254.0
+    },
+    {
+     "label": "2023-02",
+     "value": 6644.0
+    },
+    {
+     "label": "2023-03",
+     "value": 7216.0
+    },
+    {
+     "label": "2023-04",
+     "value": 7179.0
+    },
+    {
+     "label": "2023-05",
+     "value": 6932.5
+    },
+    {
+     "label": "2023-06",
+     "value": 7353.0
+    },
+    {
+     "label": "2023-07",
+     "value": 6877.5
+    },
+    {
+     "label": "2023-08",
+     "value": 7092.5
+    },
+    {
+     "label": "2023-09",
+     "value": 6871.0
+    },
+    {
+     "label": "2023-10",
+     "value": 7314.0
+    },
+    {
+     "label": "2023-11",
+     "value": 6967.0
+    },
+    {
+     "label": "2023-12",
+     "value": 7168.0
+    }
+   ]
+  },
+  {
+   "id": "weekday",
+   "title": "Revenue by weekday",
+   "type": "bar",
+   "data": [
+    {
+     "label": "Monday",
+     "value": 12140.0
+    },
+    {
+     "label": "Tuesday",
+     "value": 12039.5
+    },
+    {
+     "label": "Wednesday",
+     "value": 11671.5
+    },
+    {
+     "label": "Thursday",
+     "value": 12401.5
+    },
+    {
+     "label": "Friday",
+     "value": 12334.0
+    },
+    {
+     "label": "Saturday",
+     "value": 11994.5
+    },
+    {
+     "label": "Sunday",
+     "value": 12287.5
+    }
+   ]
+  },
+  {
+   "id": "top_items",
+   "title": "Top items by revenue",
+   "type": "bar_horizontal",
+   "total_items": 8,
+   "data": [
+    {
+     "label": "Salad",
+     "value": 19095.0,
+     "units": 3819
+    },
+    {
+     "label": "Sandwich",
+     "value": 13716.0,
+     "units": 3429
+    },
+    {
+     "label": "Smoothie",
+     "value": 13344.0,
+     "units": 3336
+    },
+    {
+     "label": "Juice",
+     "value": 10515.0,
+     "units": 3505
+    },
+    {
+     "label": "Cake",
+     "value": 10404.0,
+     "units": 3468
+    },
+    {
+     "label": "Coffee",
+     "value": 7808.0,
+     "units": 3904
+    },
+    {
+     "label": "Tea",
+     "value": 5475.0,
+     "units": 3650
+    },
+    {
+     "label": "Cookie",
+     "value": 3598.0,
+     "units": 3598
+    }
+   ]
+  },
+  {
+   "id": "by_payment",
+   "title": "Revenue by Payment Method",
+   "type": "donut",
+   "column": "Payment Method",
+   "data": [
+    {
+     "label": "Unknown",
+     "value": 27788.5
+    },
+    {
+     "label": "Credit Card",
+     "value": 20446.0
+    },
+    {
+     "label": "Digital Wallet",
+     "value": 20405.0
+    },
+    {
+     "label": "Cash",
+     "value": 20402.5
+    }
+   ]
+  },
+  {
+   "id": "by_location",
+   "title": "Revenue by Location",
+   "type": "donut",
+   "column": "Location",
+   "data": [
+    {
+     "label": "Unknown",
+     "value": 35349.5
+    },
+    {
+     "label": "In-store",
+     "value": 27140.0
+    },
+    {
+     "label": "Takeaway",
+     "value": 26552.5
+    }
+   ]
+  }
+ ],
+ "insights": [
+  "Best month: 2023-06 (7,353). Quietest: 2023-02 (6,644).",
+  "Revenue is spread evenly across the week: the busiest and quietest days differ by only 6.3%.",
+  "Salad earns the most: 22.7% of the revenue from named items.",
+  "The top 3 items bring 55.0% of the revenue from named items.",
+  "Coffee sells the most units (3,904) but ranks 6 of 8 by revenue, because each unit earns little.",
+  "31.2% of revenue has no recorded 'Payment Method'. Recording it consistently would make this chart more useful.",
+  "39.7% of revenue has no recorded 'Location'. Recording it consistently would make this chart more useful.",
+  "5.7% of revenue comes from sales with no item name, so the item chart leaves them out.",
+  "4.6% of rows have no date, so they are left out of the time charts but counted everywhere else."
+ ],
+ "notes": [],
+ "skipped": [],
+ "columns_used": {
+  "total": "Total Spent",
+  "quantity": "Quantity",
+  "unit price": "Price Per Unit",
+  "date": "Transaction Date",
+  "id": "Transaction ID",
+  "item": "Item"
+ },
+ "data_quality": {
+  "rows": 9974,
+  "rows_with_amount": 9974,
+  "rows_without_date": 460,
+  "unknown_share": {
+   "Payment Method": 0.3121,
+   "Location": 0.397,
+   "Item": 0.0571
+  }
+ },
+ "cleaning": {
+  "rows_in": 10000,
+  "rows_clean": 9974,
+  "rows_rejected": 26,
+  "values_recovered": {
+   "Price Per Unit from Item": 479,
+   "Quantity from Total Spent and the other factor": 456,
+   "Price Per Unit from Total Spent and the other factor": 48,
+   "Total Spent from Quantity x Price Per Unit": 479,
+   "Item from Price Per Unit": 489
+  }
+ }
+}

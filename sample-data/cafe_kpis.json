@@ -1,0 +1,186 @@
+{
+  "kpis": {
+    "totals": {
+      "revenue": 89042.0,
+      "transactions": 9974,
+      "average_transaction": 8.93
+    },
+    "revenue_by_month": [
+      {
+        "month": "2023-01",
+        "revenue": 7254.0
+      },
+      {
+        "month": "2023-02",
+        "revenue": 6644.0
+      },
+      {
+        "month": "2023-03",
+        "revenue": 7216.0
+      },
+      {
+        "month": "2023-04",
+        "revenue": 7179.0
+      },
+      {
+        "month": "2023-05",
+        "revenue": 6932.5
+      },
+      {
+        "month": "2023-06",
+        "revenue": 7353.0
+      },
+      {
+        "month": "2023-07",
+        "revenue": 6877.5
+      },
+      {
+        "month": "2023-08",
+        "revenue": 7092.5
+      },
+      {
+        "month": "2023-09",
+        "revenue": 6871.0
+      },
+      {
+        "month": "2023-10",
+        "revenue": 7314.0
+      },
+      {
+        "month": "2023-11",
+        "revenue": 6967.0
+      },
+      {
+        "month": "2023-12",
+        "revenue": 7168.0
+      }
+    ],
+    "top_items": [
+      {
+        "item": "Salad",
+        "units_sold": 3819,
+        "revenue": 19095.0
+      },
+      {
+        "item": "Sandwich",
+        "units_sold": 3429,
+        "revenue": 13716.0
+      },
+      {
+        "item": "Smoothie",
+        "units_sold": 3336,
+        "revenue": 13344.0
+      },
+      {
+        "item": "Juice",
+        "units_sold": 3505,
+        "revenue": 10515.0
+      },
+      {
+        "item": "Cake",
+        "units_sold": 3468,
+        "revenue": 10404.0
+      },
+      {
+        "item": "Coffee",
+        "units_sold": 3904,
+        "revenue": 7808.0
+      },
+      {
+        "item": "Tea",
+        "units_sold": 3650,
+        "revenue": 5475.0
+      },
+      {
+        "item": "Cookie",
+        "units_sold": 3598,
+        "revenue": 3598.0
+      }
+    ],
+    "revenue_by_weekday": [
+      {
+        "weekday": "Thursday",
+        "revenue": 12401.5
+      },
+      {
+        "weekday": "Friday",
+        "revenue": 12334.0
+      },
+      {
+        "weekday": "Sunday",
+        "revenue": 12287.5
+      },
+      {
+        "weekday": "Monday",
+        "revenue": 12140.0
+      },
+      {
+        "weekday": "Tuesday",
+        "revenue": 12039.5
+      },
+      {
+        "weekday": "Saturday",
+        "revenue": 11994.5
+      },
+      {
+        "weekday": "Wednesday",
+        "revenue": 11671.5
+      }
+    ],
+    "revenue_by_payment_method": [
+      {
+        "payment_method": "Unknown",
+        "revenue": 27788.5
+      },
+      {
+        "payment_method": "Credit Card",
+        "revenue": 20446.0
+      },
+      {
+        "payment_method": "Digital Wallet",
+        "revenue": 20405.0
+      },
+      {
+        "payment_method": "Cash",
+        "revenue": 20402.5
+      }
+    ],
+    "revenue_by_location": [
+      {
+        "location": "Unknown",
+        "revenue": 35349.5
+      },
+      {
+        "location": "In-store",
+        "revenue": 27140.0
+      },
+      {
+        "location": "Takeaway",
+        "revenue": 26552.5
+      }
+    ]
+  },
+  "data_quality": {
+    "rows_in": 10000,
+    "rows_clean": 9974,
+    "rows_rejected": 26,
+    "rows_without_date": 460,
+    "values_recovered": {
+      "unit_price_from_item": 479,
+      "unit_price_from_total": 48,
+      "quantity_from_total": 456,
+      "total_from_qty_price": 479,
+      "item_from_unit_price": 489
+    },
+    "empty_cells_in_raw_file": {
+      "Transaction ID": 0,
+      "Item": 333,
+      "Quantity": 138,
+      "Price Per Unit": 179,
+      "Total Spent": 173,
+      "Payment Method": 2579,
+      "Location": 3265,
+      "Transaction Date": 159
+    }
+  }
+}
