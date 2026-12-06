@@ -5,8 +5,8 @@ import { Button, Card } from '../ui/Card'
 
 const SUGGESTIONS = ['What are my best sellers?', 'How did sales change month by month?', 'Which day of the week is busiest?']
 
-export function AskPanel({ sessionId }: { sessionId: string }) {
-  const { enabled, turns, busy, ask } = useAssistant(sessionId)
+export function AskPanel() {
+  const { enabled, limit, used, turns, busy, ask } = useAssistant()
   const [text, setText] = useState('')
 
   if (enabled === null) return null
@@ -14,7 +14,7 @@ export function AskPanel({ sessionId }: { sessionId: string }) {
     return (
       <Card>
         <h2 className="text-base font-semibold">Ask a question</h2>
-        <p className="mt-1 max-w-prose text-[15px] text-ink-2">The assistant is not switched on for this server yet. Everything else works without it.</p>
+        <p className="mt-1 max-w-prose text-[15px] text-ink-2">The assistant is not switched on for this site yet. Everything else works without it.</p>
       </Card>
     )
   }
@@ -29,7 +29,7 @@ export function AskPanel({ sessionId }: { sessionId: string }) {
   return (
     <Card aria-label="Ask a question">
       <h2 className="text-base font-semibold">Ask a question about your sales</h2>
-      <p className="mt-1 max-w-prose text-sm text-ink-2">Answers are worked out from your cleaned data. Each one shows the numbers behind it.</p>
+      <p className="mt-1 max-w-prose text-sm text-ink-2">Answers are worked out on your device from your cleaned data. Only your question and the column names are sent to Gemini, never your rows. Each answer shows the numbers behind it.</p>
 
       <ul className="mt-4 space-y-5" aria-live="polite">
         {turns.map((t) => (
@@ -73,6 +73,8 @@ export function AskPanel({ sessionId }: { sessionId: string }) {
         </div>
       )}
 
+      {used >= limit && <p className="mt-4 text-sm text-ink-2">That is all {limit} questions for this file. Clean it again to ask more.</p>}
+
       <form onSubmit={submit} className="mt-4 flex gap-2">
         <input
           value={text}
@@ -82,7 +84,7 @@ export function AskPanel({ sessionId }: { sessionId: string }) {
           placeholder="For example: how much did we make from cash sales in March?"
           className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-ink placeholder:text-ink-2"
         />
-        <Button type="submit" disabled={busy || !text.trim()} className="h-10 border-transparent bg-series text-white hover:bg-series hover:opacity-90">
+        <Button type="submit" disabled={busy || !text.trim() || used >= limit} className="h-10 border-transparent bg-series text-white hover:bg-series hover:opacity-90">
           Ask
         </Button>
       </form>

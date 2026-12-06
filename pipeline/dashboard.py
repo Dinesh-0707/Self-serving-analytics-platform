@@ -15,7 +15,6 @@ queried. A column called  x"; DROP TABLE sales;--  is just a label on a chart.
 import re
 import warnings
 
-import duckdb
 import pandas as pd
 
 import profiling as pf
@@ -169,17 +168,19 @@ def build_dashboard(df: pd.DataFrame, columns: list[dict]) -> dict:
     if valid_rows == 0:
         raise DashboardError("None of the rows have a usable amount.")
 
-    con = duckdb.connect()
-    con.register("sales", sales)
+    has_value = sales["value"].notna()
 
-    def rows(sql):
-        return con.execute(sql).fetchall()
+    def totals(frame, by):
+        """Sum of value per group, biggest first. Quantity sums stay empty (NaN) when no quantity was recorded."""
+        grouped = frame.groupby(by, sort=False)
+        out = pd.DataFrame({"value": grouped["value"].sum(), "quantity": grouped["quantity"].sum(min_count=1)}).reset_index()
+        return out.sort_values(["value", by], ascending=[False, True], kind="stable")
 
     kpis, charts, insights = [], [], []
 
     # ---- KPI cards ----
     total_value = float(sales["value"].sum(skipna=True))
-    transactions = int(rows("SELECT COUNT(DISTINCT txn_id) FROM sales WHERE value IS NOT NULL")[0][0])
+    transactions = int(sales.loc[has_value, "txn_id"].nunique())
     line_items = valid_rows
     kpis.append({"id": "total", "label": "Total revenue" if measure == "Revenue" else "Transactions",
                  "value": round(total_value, 2), "format": "money" if measure == "Revenue" else "number"})
@@ -202,9 +203,9 @@ def build_dashboard(df: pd.DataFrame, columns: list[dict]) -> dict:
     if sold_at is not None and period["days"] >= 2:
         grain = "month" if period["days"] >= MONTH_SPAN_DAYS else "day"
         fmt = "%Y-%m" if grain == "month" else "%Y-%m-%d"
-        month_rows = rows(f"""SELECT strftime(sold_at, '{fmt}') AS label, SUM(value)
-                              FROM sales WHERE sold_at IS NOT NULL AND value IS NOT NULL
-                              GROUP BY 1 ORDER BY 1""")
+        dated = sales[sales["sold_at"].notna() & has_value]
+        by_period = dated.groupby(dated["sold_at"].dt.strftime(fmt))["value"].sum().sort_index()
+        month_rows = [(label, float(v)) for label, v in by_period.items()]
         charts.append({"id": "trend", "title": f"{measure} per {grain}", "type": "line",
                        "data": [{"label": l, "value": round(float(v), 2)} for l, v in month_rows]})
         partial = []
@@ -221,9 +222,9 @@ def build_dashboard(df: pd.DataFrame, columns: list[dict]) -> dict:
             insights.append(f"Best month: {best[0]} ({_money(best[1])}). Quietest: {worst[0]} ({_money(worst[1])}).")
 
     if sold_at is not None and period["days"] >= WEEKDAY_MIN_DAYS:
-        wk = rows("""SELECT dayname(sold_at), isodow(sold_at) AS d, SUM(value)
-                     FROM sales WHERE sold_at IS NOT NULL AND value IS NOT NULL
-                     GROUP BY 1, 2 ORDER BY d""")
+        dated = sales[sales["sold_at"].notna() & has_value]
+        by_day = dated.groupby([dated["sold_at"].dt.dayofweek + 1, dated["sold_at"].dt.day_name()])["value"].sum().sort_index()
+        wk = [(name, int(order), float(v)) for (order, name), v in by_day.items()]
         charts.append({"id": "weekday", "title": f"{measure} by weekday", "type": "bar",
                        "data": [{"label": l, "value": round(float(v), 2)} for l, _, v in wk]})
         if len(wk) >= 5:
@@ -238,9 +239,8 @@ def build_dashboard(df: pd.DataFrame, columns: list[dict]) -> dict:
 
     # ---- items ----
     if item_name:
-        item_rows = rows("""SELECT item, SUM(value), SUM(quantity) FROM sales
-                            WHERE item <> 'Unknown' AND value IS NOT NULL
-                            GROUP BY 1 ORDER BY 2 DESC""")
+        named = sales[(sales["item"] != UNKNOWN) & has_value]
+        item_rows = [(r.item, float(r.value), r.quantity) for r in totals(named, "item").itertuples()]
         if item_rows:
             top = item_rows[:TOP_N]
             charts.append({"id": "top_items", "title": f"Top items by {measure.lower()}", "type": "bar_horizontal",
@@ -264,8 +264,7 @@ def build_dashboard(df: pd.DataFrame, columns: list[dict]) -> dict:
     # ---- breakdowns ----
     unknown_share = {}
     for display, role, internal, chart_id in dims:
-        bd = rows(f"""SELECT {internal}, SUM(value) FROM sales WHERE value IS NOT NULL
-                      GROUP BY 1 ORDER BY 2 DESC""")
+        bd = [(r[1], float(r[2])) for r in totals(sales[has_value], internal).itertuples()]
         if not bd or len(bd) > 60:
             if len(bd) > 60:
                 skipped.append({"what": display, "reason": f"'{display}' has too many different values for a chart."})
@@ -281,7 +280,9 @@ def build_dashboard(df: pd.DataFrame, columns: list[dict]) -> dict:
             insights.append(f"{_pct(share)} of {measure.lower()} has no recorded '{display}'. Recording it consistently would make this chart more useful.")
 
     if item_name:
-        share = rows("""SELECT SUM(value) FILTER (WHERE item = 'Unknown') / SUM(value) FROM sales WHERE value IS NOT NULL""")[0][0]
+        known = sales[has_value]
+        grand_total = float(known["value"].sum())
+        share = float(known.loc[known["item"] == UNKNOWN, "value"].sum()) / grand_total if grand_total else 0.0
         if share:
             unknown_share[item_name] = round(float(share), 4)
         if share and share >= UNKNOWN_SHARE_NOTE:

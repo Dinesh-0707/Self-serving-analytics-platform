@@ -97,13 +97,13 @@ export interface CleanReport {
   warnings: string[]
 }
 
+export type ResultFileName = 'clean.csv' | 'rejected.csv' | 'columns.json' | 'report.json'
+
 export interface CleanResult {
-  session_id: string
-  expires_in_seconds: number
   report: CleanReport
   columns: { name: string; type: string; role: string; role_confidence: string }[]
   preview: Record<string, string | number | null>[]
-  files: Record<'clean.csv' | 'rejected.csv' | 'columns.json' | 'report.json', string>
+  files: ResultFileName[]
 }
 
 /* ---------- Assistant ---------- */
@@ -111,6 +111,12 @@ export interface CleanResult {
 export interface AssistantStatus {
   enabled: boolean
   questions_per_session: number
+}
+
+/** The first message to the model, and the schema its reply must follow. */
+export interface AskPlanRequest {
+  prompt: string
+  schema: Record<string, unknown>
 }
 
 export interface Answer {

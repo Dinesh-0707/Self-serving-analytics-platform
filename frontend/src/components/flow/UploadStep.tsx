@@ -46,7 +46,7 @@ export function UploadStep({ onFile, error }: { onFile: (file: File) => void; er
           {error}
         </p>
       )}
-      <p className="mt-4 max-w-prose text-sm text-ink-2">Your file is cleaned in memory and kept for 30 minutes so you can download the result, then deleted. Nothing is saved to an account.</p>
+      <p className="mt-4 max-w-prose text-sm text-ink-2">Your file never leaves your device. It is cleaned by Python running inside this page, and it is gone when you close the tab.</p>
     </div>
   )
 }

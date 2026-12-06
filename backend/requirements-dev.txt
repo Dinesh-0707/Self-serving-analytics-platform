@@ -1,0 +1,4 @@
+# For working on the project: the API's needs plus tests and the Prefect flow.
+-r requirements.txt
+pytest>=8.0
+prefect>=3.0

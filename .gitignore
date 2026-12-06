@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+run/
+.env
+*.pyc
+node_modules/
+dist/
+*.zip

@@ -1,4 +1,5 @@
 import { useCleanFlow } from '../../hooks/useCleanFlow'
+import { STAGE_TEXT } from '../../engine/engine'
 import { ResultStep } from './ResultStep'
 import { ReviewStep } from './ReviewStep'
 import { UploadStep } from './UploadStep'
@@ -11,7 +12,7 @@ export function CleanFlow() {
     case 'reading':
       return (
         <p role="status" className="text-ink-2">
-          {state.slow ? 'The free server is waking up. This can take up to a minute the first time.' : `Reading ${state.file.name}...`}
+          {state.stage && state.stage !== 'ready' ? `${STAGE_TEXT[state.stage]} The first visit downloads about 30 MB, then it is cached.` : `Reading ${state.file.name}...`}
         </p>
       )
     case 'review':

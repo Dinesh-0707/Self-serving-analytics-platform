@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { waitForEngine } from './api/client'
 import { Dashboard } from './components/Dashboard'
 import { CleanFlow } from './components/flow/CleanFlow'
 import { Button } from './components/ui/Card'
@@ -18,11 +19,11 @@ function Demo() {
   const { state, retry } = useDemo()
   return (
     <>
-      <p className="mb-5 max-w-prose text-ink-2">A cafe's messy sales file, cleaned automatically and summarised. Switch to Your data to try your own file.</p>
+      <p className="mb-5 max-w-prose text-ink-2">A cafe's messy sales file, cleaned automatically and summarised. Switch to Your data to try your own file; it is processed on your device and never uploaded.</p>
       {state.status === 'loading' && (
         <>
           <p role="status" className="mb-4 text-sm text-ink-2">
-            {state.slow ? 'The free server is waking up. This can take up to a minute the first time.' : 'Loading the demo...'}
+            Loading the demo...
           </p>
           <Skeleton />
         </>
@@ -45,6 +46,10 @@ type Tab = 'demo' | 'yours'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('demo')
+  // Start downloading Python as soon as the person opens the upload tab, so it is ready by the time a file is chosen.
+  useEffect(() => {
+    if (tab === 'yours') waitForEngine().catch(() => undefined)
+  }, [tab])
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">

@@ -2,10 +2,10 @@
 
 Safety design (so the assistant is explainable and cannot touch anything it should not):
 
-* The model never writes SQL. It fills in a small *question plan* (which measure, how to
-  group, which filters). The plan is checked against a whitelist built from the data, and
-  only then does THIS code build the SQL, using fixed internal column names and
-  parameters for every value. Column names and cell values from the file never reach SQL.
+* The model never writes code or queries. It fills in a small *question plan* (which measure,
+  how to group, which filters). The plan is checked against a whitelist built from the data,
+  and only then does THIS code run it, on a table with fixed internal column names. Column
+  names and cell values from the file are only ever compared as values, never executed.
 * The model sees column labels and the distinct values of small category columns, never
   raw rows. File text is untrusted: even a cell that says "ignore your instructions" can
   only pick from the whitelisted plan options.
@@ -19,7 +19,6 @@ import json
 import re
 from typing import Callable
 
-import duckdb
 import pandas as pd
 
 import dashboard as dash
@@ -32,16 +31,12 @@ MAX_ROWS = 20
 MAX_TIME_ROWS = 60
 
 MEASURES = {
-    "revenue": ("Revenue", "SUM(value)"),
-    "transactions": ("Transactions", "COUNT(DISTINCT txn_id)"),
-    "units": ("Units sold", "SUM(quantity)"),
-    "average": ("Average per transaction", "SUM(value) / NULLIF(COUNT(DISTINCT txn_id), 0)"),
+    "revenue": "Revenue",
+    "transactions": "Transactions",
+    "units": "Units sold",
+    "average": "Average per transaction",
 }
-TIME_GROUPS = {
-    "month": ("Month", "strftime(sold_at, '%Y-%m')"),
-    "weekday": ("Weekday", "dayname(sold_at)"),
-    "day": ("Day", "strftime(sold_at, '%Y-%m-%d')"),
-}
+TIME_GROUPS = {"month": "Month", "weekday": "Weekday", "day": "Day"}
 
 # (question text, what the model is asked) -> JSON text
 LLM = Callable[[str, dict | None], str]
@@ -227,52 +222,66 @@ def validate_plan(plan, catalog: dict) -> dict:
 
 # --------------------------------------------------------------------------- run
 
+def _measure(frame: pd.DataFrame, name: str):
+    """One number for the rows in `frame`. None when there is nothing to add up."""
+    if name == "revenue":
+        return frame["value"].sum(min_count=1)
+    if name == "units":
+        return frame["quantity"].sum(min_count=1)
+    count = frame["txn_id"].nunique()
+    if name == "transactions":
+        return count
+    total = frame["value"].sum(min_count=1)
+    return total / count if count else None
+
+
+def _number(x):
+    return None if x is None or pd.isna(x) else round(float(x), 2)
+
+
 def run_plan(sales: pd.DataFrame, plan: dict, catalog: dict) -> dict:
-    """Build the SQL from a validated plan. Identifiers come from fixed lists; values are parameters."""
-    label_name, measure_sql = MEASURES[plan["measure"]]
-    where, params = [], []
+    """Run a validated plan. Field names come from the checked plan; values are only compared, never executed."""
+    frame = sales
     for f in plan["filters"]:
-        where.append(f"{f['field']} = ?")  # f['field'] is one of item / dim_k, checked above
-        params.append(f["equals"])
+        frame = frame[frame[f["field"]] == f["equals"]]
     if "date_from" in plan:
-        where.append("sold_at >= CAST(? AS TIMESTAMP)")
-        params.append(plan["date_from"])
+        frame = frame[frame["sold_at"] >= pd.Timestamp(plan["date_from"])]
     if "date_to" in plan:
-        where.append("sold_at < CAST(? AS TIMESTAMP) + INTERVAL 1 DAY")
-        params.append(plan["date_to"])
+        frame = frame[frame["sold_at"] < pd.Timestamp(plan["date_to"]) + pd.Timedelta(days=1)]
 
-    group = plan["group_by"]
+    name, group = plan["measure"], plan["group_by"]
     if group == "none":
-        sql = f"SELECT 'Total', {measure_sql} FROM sales"
-    else:
-        if group in TIME_GROUPS:
-            group_sql = TIME_GROUPS[group][1]
-            where.append("sold_at IS NOT NULL")
-        else:
-            group_sql = group
-        order = {"highest_first": "2 DESC NULLS LAST", "lowest_first": "2 ASC NULLS LAST", "chronological": "1"}[plan["order"]]
-        if group == "weekday" and plan["order"] == "chronological":
-            order = "MIN(isodow(sold_at))"
-        sql = f"SELECT {group_sql} AS label, {measure_sql} AS value FROM sales {{where}} GROUP BY 1 ORDER BY {order} LIMIT {int(plan['limit'])}"
-    if "{where}" in sql:
-        sql = sql.replace("{where}", ("WHERE " + " AND ".join(where)) if where else "")
-    elif where:
-        sql += " WHERE " + " AND ".join(where)
+        return {"measure_label": MEASURES[name], "rows": [{"label": "Total", "value": _number(_measure(frame, name))}]}
 
-    con = duckdb.connect()
-    con.register("sales", sales)
-    rows = con.execute(sql, params).fetchall()
-    out = [{"label": str(r[0]), "value": None if r[1] is None else round(float(r[1]), 2)} for r in rows]
-    return {"measure_label": label_name, "rows": out}
+    if group in TIME_GROUPS:
+        frame = frame[frame["sold_at"].notna()]
+        when = frame["sold_at"]
+        keys = {"month": when.dt.strftime("%Y-%m"), "day": when.dt.strftime("%Y-%m-%d"), "weekday": when.dt.day_name()}[group]
+    else:
+        keys = frame[group]
+    rows = [(label, _number(_measure(part, name)), part["sold_at"].dt.dayofweek.min() if group == "weekday" else 0) for label, part in frame.groupby(keys, sort=False)]
+
+    order = plan["order"]
+    if order == "chronological":
+        rows.sort(key=lambda r: (r[2], r[0]) if group == "weekday" else r[0])
+    else:
+        # biggest (or smallest) first; empty values last; ties by label so the order never changes between runs
+        present = [r for r in rows if r[1] is not None]
+        empty = [r for r in rows if r[1] is None]
+        present.sort(key=lambda r: (r[0]))
+        present.sort(key=lambda r: r[1], reverse=order == "highest_first")
+        rows = present + empty
+    rows = rows[: int(plan["limit"])]
+    return {"measure_label": MEASURES[name], "rows": [{"label": str(label), "value": value} for label, value, _ in rows]}
 
 
 def describe_plan(plan: dict, catalog: dict) -> str:
     """A plain-English statement of what was calculated, built by code, not by the model."""
     keys = {d["key"]: d["label"] for d in catalog["dimensions"]}
-    text = MEASURES[plan["measure"]][0]
+    text = MEASURES[plan["measure"]]
     g = plan["group_by"]
     if g != "none":
-        text += f" by {TIME_GROUPS[g][0].lower() if g in TIME_GROUPS else keys[g]}"
+        text += f" by {TIME_GROUPS[g].lower() if g in TIME_GROUPS else keys[g]}"
     parts = [f"{keys[f['field']]} is {f['equals']}" for f in plan["filters"]]
     if "date_from" in plan:
         parts.append(f"from {plan['date_from']}")
@@ -311,22 +320,49 @@ def answer_prompt(question: str, description: str, result: dict) -> str:
 
 # --------------------------------------------------------------------------- ask
 
-def ask(question: str, sales: pd.DataFrame, catalog: dict, llm: LLM) -> dict:
+def check_question(question: str) -> str:
     question = (question or "").strip()
     if not question:
         raise AskError("Type a question first.")
     if len(question) > MAX_QUESTION_CHARS:
         raise AskError(f"Please keep questions under {MAX_QUESTION_CHARS} characters.")
+    return question
 
-    raw = llm(plan_prompt(question, catalog), plan_schema(catalog))
+
+def begin(question: str, catalog: dict) -> dict:
+    """Step 1: the prompt and schema to send to the model."""
+    question = check_question(question)
+    return {"prompt": plan_prompt(question, catalog), "schema": plan_schema(catalog)}
+
+
+def finish(question: str, raw_plan: str, sales: pd.DataFrame, catalog: dict) -> dict:
+    """Step 2: check the model's plan, run it, and prepare the prompt for the wording step.
+
+    `fallback` is a plain answer to use if the wording step is unavailable.
+    """
+    question = check_question(question)
     try:
-        plan = validate_plan(json.loads(raw), catalog)
-    except json.JSONDecodeError:
+        plan = validate_plan(json.loads(raw_plan), catalog)
+    except (json.JSONDecodeError, TypeError):
         raise AskError("I could not understand that question. Try asking it another way.")
     result = run_plan(sales, plan, catalog)
     description = describe_plan(plan, catalog)
+    return {
+        "description": description,
+        "measure": result["measure_label"],
+        "rows": result["rows"],
+        "plan": plan,
+        "answer_prompt": answer_prompt(question, description, result),
+        "fallback": summarise(result),
+    }
+
+
+def ask(question: str, sales: pd.DataFrame, catalog: dict, llm: LLM) -> dict:
+    """Both steps in one call, for callers that can call the model synchronously."""
+    started = begin(question, catalog)
+    done = finish(question, llm(started["prompt"], started["schema"]), sales, catalog)
     try:
-        answer = llm(answer_prompt(question, description, result), None).strip() or summarise(result)
+        answer = llm(done["answer_prompt"], None).strip() or done["fallback"]
     except AskError:
-        answer = summarise(result)
-    return {"answer": answer, "description": description, "measure": result["measure_label"], "rows": result["rows"], "plan": plan}
+        answer = done["fallback"]
+    return {"answer": answer, "description": done["description"], "measure": done["measure"], "rows": done["rows"], "plan": done["plan"]}

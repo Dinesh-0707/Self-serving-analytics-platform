@@ -1,0 +1,9 @@
+# Optional: deploy with the command line instead of pasting code in the dashboard.
+#   npx wrangler deploy            (from this folder)
+#   npx wrangler secret put GEMINI_API_KEY
+name = "analytics-gemini-proxy"
+main = "gemini-proxy.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://YOUR-SITE.pages.dev"

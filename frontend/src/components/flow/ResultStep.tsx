@@ -1,11 +1,12 @@
-import { fileUrl } from '../../api/client'
-import type { CleanResult, Dashboard as DashboardData } from '../../api/types'
+import { useState } from 'react'
+import { downloadResultFile } from '../../api/client'
+import type { CleanResult, Dashboard as DashboardData, ResultFileName } from '../../api/types'
 import { formatNumber } from '../../lib/format'
 import { Dashboard } from '../Dashboard'
 import { Button, Card } from '../ui/Card'
 import { AskPanel } from './AskPanel'
 
-const DOWNLOADS: { name: keyof CleanResult['files']; label: string; hint: string }[] = [
+const DOWNLOADS: { name: ResultFileName; label: string; hint: string }[] = [
   { name: 'clean.csv', label: 'Clean data', hint: 'The repaired file' },
   { name: 'rejected.csv', label: 'Set-aside rows', hint: 'Rows that could not be repaired' },
   { name: 'report.json', label: 'Cleaning report', hint: 'Every change, counted' },
@@ -14,6 +15,7 @@ const DOWNLOADS: { name: keyof CleanResult['files']; label: string; hint: string
 
 export function ResultStep({ result, dashboard, dashboardError, onReset }: { result: CleanResult; dashboard: DashboardData | null; dashboardError?: string; onReset: () => void }) {
   const r = result.report
+  const [failed, setFailed] = useState(false)
   const recovered = Object.values(r.values_recovered).reduce((a, n) => a + n, 0)
   return (
     <div className="space-y-4">
@@ -32,17 +34,22 @@ export function ResultStep({ result, dashboard, dashboardError, onReset }: { res
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DOWNLOADS.map((d) => (
             <li key={d.name}>
-              <a href={fileUrl(result.files[d.name])} download={d.name} className="block rounded-lg border border-line p-3 hover:bg-grid">
+              <button type="button" onClick={() => downloadResultFile(d.name).then(() => setFailed(false), () => setFailed(true))} className="block w-full rounded-lg border border-line p-3 text-left hover:bg-grid">
                 <span className="block text-sm font-medium">{d.label}</span>
                 <span className="block text-sm text-ink-2">{d.hint}</span>
-              </a>
+              </button>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-ink-2">These downloads are deleted after {Math.round(result.expires_in_seconds / 60)} minutes.</p>
+        {failed && (
+          <p role="alert" className="mt-3 text-sm font-medium">
+            That file could not be saved. Please try again.
+          </p>
+        )}
+        <p className="mt-3 text-sm text-ink-2">Everything stays in this tab. Close it, or choose another file, and it is gone.</p>
       </Card>
 
-      <AskPanel sessionId={result.session_id} />
+      <AskPanel />
 
       {dashboard && <Dashboard data={dashboard} />}
       {!dashboard && !dashboardError && (

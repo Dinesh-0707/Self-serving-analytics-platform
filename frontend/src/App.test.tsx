@@ -4,6 +4,8 @@ import demo from './test/demo.json'
 import App from './App'
 import { Dashboard } from './components/Dashboard'
 import type { Dashboard as D } from './api/types'
+import { setEngine } from './engine/engine'
+import { FakeEngine } from './test/fakeEngine'
 
 const data = demo as unknown as D
 
@@ -35,19 +37,29 @@ describe('Dashboard', () => {
 })
 
 describe('App', () => {
-  it('loads the demo from the API', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
-      String(input).endsWith('/health') ? new Response('{"status":"ok"}') : new Response(JSON.stringify(demo)),
-    )
+  it('shows the pre-built demo instantly, with no Python involved', async () => {
+    const engine = new FakeEngine()
+    setEngine(engine)
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(demo)))
     render(<App />)
     expect(await screen.findByTestId('hero')).toHaveTextContent('89,042')
+    expect(engine.calls).toHaveLength(0)
   })
-  it('shows an error with a retry button when the API answers badly', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
-      String(input).endsWith('/health') ? new Response('{"status":"ok"}') : new Response(JSON.stringify({ detail: 'Demo data is missing.' }), { status: 500 }),
-    )
+  it('shows an error with a retry button when the demo cannot load', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('no', { status: 500 }))
     render(<App />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Demo data is missing.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the demo')
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+  it('starts loading Python only when the upload tab is opened', async () => {
+    const engine = new FakeEngine()
+    const ready = vi.spyOn(engine, 'ready')
+    setEngine(engine)
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify(demo)))
+    render(<App />)
+    await screen.findByTestId('hero')
+    expect(ready).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Your data' }))
+    expect(ready).toHaveBeenCalledOnce()
   })
 })
