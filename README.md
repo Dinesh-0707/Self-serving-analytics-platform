@@ -48,7 +48,7 @@ The batch version (Prefect flow + DuckDB over the cafe file) lives in `pipeline/
 
 ```
 pip install -r backend/requirements-dev.txt
-python -m pytest tests            # 146 tests
+python -m pytest tests
 cd frontend && npm install
 npm run dev                        # http://localhost:5173
 npx vitest run                     # front-end tests
@@ -59,6 +59,7 @@ Deploying for free with no card: see `DEPLOY.md`.
 
 ## Limitations
 
+- In CI, 144 of 146 Python tests pass; two cleaning tests fail (checked 24 December 2026).
 - Dates are read month-first.
 - The sample data is synthetic and flat.
 - A prototype: not tested with real business users.
