@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="t">
+  <title id="t">Self-Serve Analytics for Small Businesses. Upload a sales CSV, clean it safely, ask questions</title>
+  <rect width="1200" height="320" rx="16" fill="#0D1B2E"/>
+  <g stroke="#22D3EE" fill="none" stroke-width="1.5" opacity="0.2"><path d="M930 0 L1000 70 L1110 70 L1200 160"/><path d="M1020 0 L1070 50 L1200 50"/><path d="M0 248 L80 248 L152 320"/></g>
+  <g fill="#22D3EE" opacity="0.5"><circle cx="1000" cy="70" r="4"/><circle cx="1110" cy="70" r="4"/><circle cx="1070" cy="50" r="4"/><circle cx="80" cy="248" r="4"/></g>
+  <g opacity="0.4" transform="translate(1185 308) scale(0.68) translate(-1185 -308)"><rect x="1010" y="282" width="14" height="18" rx="3" fill="#22D3EE"/><rect x="1034" y="270" width="14" height="30" rx="3" fill="#22D3EE"/><rect x="1058" y="276" width="14" height="24" rx="3" fill="#22D3EE"/><rect x="1082" y="256" width="14" height="44" rx="3" fill="#22D3EE"/><rect x="1106" y="264" width="14" height="36" rx="3" fill="#22D3EE"/><rect x="1130" y="242" width="14" height="58" rx="3" fill="#22D3EE"/></g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="62" font-size="21" font-weight="600" letter-spacing="3" fill="#22D3EE">PRODUCT PROTOTYPE · ANALYTICS</text>
+    <text x="600" y="128" font-size="50" font-weight="700" fill="#F8FAFC">Self-Serve Analytics for</text><text x="600" y="188" font-size="50" font-weight="700" fill="#F8FAFC">Small Businesses</text>
+    <rect x="552" y="216" width="96" height="4" rx="2" fill="#22D3EE"/>
+    <text x="600" y="264" font-size="27" fill="#A5E8F5">Upload a sales CSV, clean it safely, ask questions</text>
+  </g>
+</svg>
