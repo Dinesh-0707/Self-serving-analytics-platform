@@ -1,6 +1,6 @@
-![Self-Serve Analytics for Small Businesses: Upload a sales CSV, clean it safely, ask questions](docs/assets/banner.svg)
+![Self-Serve Analytics: Upload a sales CSV, clean it safely, ask questions](docs/assets/banner.svg)
 
-# Self-Serve Analytics for Small Businesses
+# Self-Serve Analytics
 
 **Upload a sales CSV, clean it safely, ask questions**
 
